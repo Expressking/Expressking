@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Königliche Wien-Tour - Premium Edition</title>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		:root {
+			--primary-color: #9d0b0b;
+			--secondary-color: #d4af37;
+			--accent-color: #7a0909;
+			--text-color: #3c2f2f;
+			--light-text: #f8e3c8;
+			--background: #f8f2e4;
+			--card-bg: #fff;
+			--border-color: #d4c4a8;
+		}
+		
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+		
+		body {
+			font-family: 'Times New Roman', serif;
+			background-color: var(--background);
+			color: var(--text-color);
+			line-height: 1.6;
+			background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="none" stroke="%23d4c4a8" stroke-width="2" x="10" y="10" width="80" height="80" rx="5" ry="5"/></svg>');
+		}
+		
+		.container {
+			max-width: 1400px;
+			margin: 0 auto;
+			background-color: var(--card-bg);
+			box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+			border: 2px solid var(--border-color);
+			position: relative;
+			overflow: hidden;
+		}
+		
+		/* Header mit königlichem Design */
+		header {
+			background: linear-gradient(to bottom, var(--primary-color), var(--accent-color));
+			color: var(--light-text);
+			padding: 25px;
+			text-align: center;
+			border-bottom: 10px solid var(--secondary-color);
+			position: relative;
+		}
+		
+		.header-content {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 15px;
+		}
+		
+		.coat-of-arms {
+			width: 100px;
+			height: 100px;
+			background-color: var(--secondary-color);
+			border-radius: 50%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			border: 6px solid #ffd700;
+			box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+			font-size: 60px;
+		}
+		
+		h1 {
+			font-family: 'Garamond', serif;
+			font-size: 2.8em;
+			margin: 10px 0 5px;
+			text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+			letter-spacing: 1.5px;
+			color: var(--light-text);
+		}
+		
+		.lead {
+			margin: 0;
+			color: #dfd7b9;
+			font-style: italic;
+			font-size: 1.2em;
+			max-width: 800px;
+		}
+		
+		/* Premium Navigation */
+		nav {
+			background-color: var(--text-color);
+			padding: 0;
+			position: sticky;
+			top: 0;
+			z-index: 100;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+		}
+		
+		nav ul {
+			list-style-type: none;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			justify-content: center;
+			flex-wrap: wrap;
+		}
+		
+		nav li {
+			margin: 0;
+		}
+		
+		nav a {
+			display: block;
+			color: var(--light-text);
+			text-decoration: none;
+			padding: 16px 25px;
+			font-size: 1.1em;
+			transition: all 0.3s;
+			position: relative;
+		}
+		
+		nav a:hover {
+			background-color: #5e4b4b;
+		}
+		
+		nav a.active {
+			background-color: var(--accent-color);
+		}
+		
+		nav a i {
+			margin-right: 8px;
+		}
+		
+		/* Hauptlayout */
+		.main-container {
+			display: grid;
+			grid-template-columns: 1fr 1.2fr;
+			gap: 25px;
+			padding: 25px;
+		}
+		
+		@media (max-width: 1100px) {
+			.main-container {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.content-panel {
+			background: linear-gradient(180deg, rgba(255,255,255,.05), transparent);
+			padding: 25px;
+			border-radius: 10px;
+			min-height: 700px;
+			box-shadow: 0 6px 20px rgba(0,0,0,.1);
+			border: 2px solid var(--border-color);
+			display: flex;
+			flex-direction: column;
+		}
+		
+		.map-panel {
+			background: linear-gradient(180deg, rgba(201,162,58,0.05), transparent);
+			padding: 25px;
+			border-radius: 10px;
+			min-height: 700px;
+			box-shadow: 0 6px 20px rgba(0,0,0,.1);
+			border: 2px solid var(--border-color);
+			display: flex;
+			flex-direction: column;
+		}
+
+		/* Station Content */
+		.station-header {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+		
+		.station-number {
+			background: var(--secondary-color);
+			color: var(--text-color);
+			width: 50px;
+			height: 50px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 1.4em;
+			box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+		}
+		
+		.station-image {
+			width: 100%;
+			height: 350px;
+			object-fit: cover;
+			border-radius: 10px;
+			display: block;
+			box-shadow: 0 8px 20px rgba(0,0,0,.2);
+			margin-bottom: 20px;
+			background: #f0e9d9;
+			border: 6px solid var(--border-color);
+			transition: transform 0.3s;
+		}
+		
+		.station-image:hover {
+			transform: scale(1.02);
+		}
+
+		.station-title {
+			font-family: 'Garamond', serif;
+			color: var(--accent-color);
+			font-size: 2.2rem;
+			margin: 10px 0;
+			border-bottom: 3px solid var(--secondary-color);
+			padding-bottom: 12px;
+		}
+		
+		.station-text {
+			color: var(--text-color);
+			line-height: 1.7;
+			text-align: justify;
+			margin-bottom: 25px;
+			font-size: 1.1em;
+		}
+		
+		/* Controls */
+		.controls {
+			display: flex;
+			gap: 12px;
+			flex-wrap: wrap;
+			margin: 25px 0;
+			justify-content: center;
+		}
+		
+		.btn {
+			background: linear-gradient(to bottom, var(--secondary-color), #b8860b);
+			color: var(--text-color);
+			padding: 14px 20px;
+			border-radius: 10px;
+			border: none;
+			cursor: pointer;
+			font-weight: 700;
+			font-family: 'Times New Roman', serif;
+			box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+			transition: all 0.3s;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 1.1em;
+		}
+		
+		.btn:hover {
+			background: linear-gradient(to bottom, #e6c158, #c9960c);
+			transform: translateY(-3px);
+			box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+		}
+		
+		.btn.alt {
+			background: transparent;
+			color: var(--text-color);
+			border: 2px solid var(--border-color);
+		}
+		
+		.btn.alt:hover {
+			background: rgba(212, 175, 55, 0.1);
+		}
+		
+		.btn-large {
+			padding: 16px 25px;
+			font-size: 1.2em;
+		}
+
+		/* Map */
+		#map {
+			height: 450px;
+			border-radius: 10px;
+			overflow: hidden;
+			border: 6px solid var(--border-color);
+			box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+			flex-grow: 1;
+		}
+		
+		/* Info Panels */
+		.info-panel {
+			margin-top: 20px;
+			padding: 20px;
+			background: rgba(212, 175, 55, 0.08);
+			border-radius: 10px;
+			border: 2px solid var(--border-color);
+		}
+		
+		.info-panel h3 {
+			color: var(--accent-color);
+			margin-top: 0;
+			border-bottom: 2px solid var(--secondary-color);
+			padding-bottom: 10px;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		
+		.info-grid {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 12px;
+		}
+		
+		.info-item {
+			display: flex;
+			flex-direction: column;
+		}
+		
+		.info-label {
+			font-size: 0.95em;
+			color: var(--accent-color);
+			font-weight: bold;
+		}
+		
+		.info-value {
+			font-weight: bold;
+			font-size: 1.1em;
+		}
+		
+		/* Station List */
+		.station-list {
+			margin-top: 25px;
+			max-height: 250px;
+			overflow: auto;
+			border-top: 3px dashed var(--border-color);
+			padding-top: 20px;
+		}
+		
+		.station-list button {
+			display: flex;
+			align-items: center;
+			width: 100%;
+			text-align: left;
+			padding: 14px;
+			border-radius: 8px;
+			margin-bottom: 10px;
+			background: transparent;
+			color: var(--text-color);
+			border: 2px solid var(--border-color);
+			cursor: pointer;
+			font-family: 'Times New Roman', serif;
+			transition: all 0.3s;
+		}
+		
+		.station-list button:hover {
+			background: rgba(212, 175, 55, 0.1);
+		}
+		
+		.station-list button.active {
+			background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), rgba(255, 255, 255, 0.05));
+			color: var(--accent-color);
+			font-weight: 700;
+			border-color: var(--secondary-color);
+			box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+		}
+		
+		.station-list-number {
+			background: var(--secondary-color);
+			color: var(--text-color);
+			width: 35px;
+			height: 35px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			margin-right: 12px;
+			flex-shrink: 0;
+		}
+
+		/* Footer */
+		footer {
+			text-align: center;
+			padding: 25px;
+			color: #bfb497;
+			margin-top: 20px;
+			font-size: 1em;
+			border-top: 3px dashed var(--border-color);
+		}
+		
+		/* Ornament */
+		.ornament {
+			text-align: center;
+			font-size: 24px;
+			color: var(--accent-color);
+			margin: 25px 0;
+			letter-spacing: 10px;
+			padding: 15px 0;
+			border-bottom: 2px solid var(--border-color);
+			border-top: 2px solid var(--border-color);
+		}
+		
+		/* Tracking Controls */
+		.tracking-controls {
+			display: flex;
+			gap: 12px;
+			margin: 20px 0;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+		
+		.status-indicator {
+			display: inline-block;
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			background-color: #ccc;
+			margin-right: 10px;
+		}
+		
+		.status-indicator.active {
+			background-color: var(--accent-color);
+			animation: pulse 1.5s infinite;
+		}
+		
+		/* Nearest Stations */
+		.nearest-stations {
+			margin-top: 20px;
+			padding: 20px;
+			background: rgba(212, 175, 55, 0.08);
+			border-radius: 10px;
+			border: 2px solid var(--border-color);
+		}
+		
+		.nearest-stations h3 {
+			color: var(--accent-color);
+			margin-top: 0;
+			border-bottom: 2px solid var(--secondary-color);
+			padding-bottom: 10px;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		
+		.station-distance {
+			display: flex;
+			justify-content: space-between;
+			padding: 12px 0;
+			border-bottom: 2px dashed var(--border-color);
+			cursor: pointer;
+			align-items: center;
+			transition: all 0.3s;
+		}
+		
+		.station-distance:last-child {
+			border-bottom: none;
+		}
+		
+		.station-distance:hover {
+			background-color: rgba(212, 175, 55, 0.1);
+			padding-left: 10px;
+		}
+		
+		.distance-badge {
+			background: var(--secondary-color);
+			color: var(--text-color);
+			padding: 4px 10px;
+			border-radius: 20px;
+			font-weight: bold;
+			font-size: 0.9em;
+		}
+		
+		/* Progress Bar */
+		.tour-progress {
+			margin: 20px 0;
+			background: rgba(212, 175, 55, 0.1);
+			border-radius: 10px;
+			padding: 15px;
+			border: 2px solid var(--border-color);
+		}
+		
+		.progress-header {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 10px;
+			color: var(--accent-color);
+			font-weight: bold;
+		}
+		
+		.progress-bar {
+			height: 20px;
+			background: #e9e2d0;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+		
+		.progress-fill {
+			height: 100%;
+			background: linear-gradient(to right, var(--secondary-color), #e6c158);
+			border-radius: 10px;
+			transition: width 0.5s;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			padding-right: 10px;
+			color: var(--text-color);
+			font-weight: bold;
+			font-size: 0.8em;
+		}
+		
+		/* Notification */
+		.distance-notification {
+			position: fixed;
+			bottom: 25px;
+			right: 25px;
+			padding: 20px;
+			background: var(--accent-color);
+			color: white;
+			border-radius: 10px;
+			box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+			display: none;
+			z-index: 1000;
+			animation: fadeIn 0.5s;
+			max-width: 350px;
+			border-left: 6px solid var(--secondary-color);
+		}
+		
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(20px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+		
+		/* Favoriten */
+		.favorite-btn {
+			background: none;
+			border: none;
+			font-size: 1.5em;
+			color: #ccc;
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+		
+		.favorite-btn.active {
+			color: #ff3366;
+		}
+		
+		/* Responsive Design */
+		@media (max-width: 768px) {
+			.main-container {
+				padding: 15px;
+				gap: 15px;
+			}
+			
+			.content-panel, .map-panel {
+				padding: 20px;
+			}
+			
+			h1 {
+				font-size: 2.2em;
+			}
+			
+			.station-image {
+				height: 250px;
+			}
+			
+			nav ul {
+				flex-direction: column;
+			}
+			
+			nav a {
+				text-align: center;
+			}
+			
+			.controls {
+				flex-direction: column;
+			}
+			
+			.btn {
+				justify-content: center;
+			}
+		}
+		
+		/* Dark Mode Toggle */
+		.dark-mode-toggle {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			background: var(--secondary-color);
+			color: var(--text-color);
+			border: none;
+			border-radius: 50%;
+			width: 50px;
+			height: 50px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			font-size: 1.5em;
+			box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+			z-index: 101;
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<button class="dark-mode-toggle" id="darkModeToggle">
+			<i class="fas fa-moon"></i>
+		</button>
+		
+		<header>
+			<div class="header-content">
+				<div class="coat-of-arms">♔</div>
+				<h1>Königliche Wien-Tour - Premium Edition</h1>
+				<p class="lead">Entdecke die imperialen Schätze Wiens mit unserer exklusiven Führung</p>
+			</div>
+		</header>
+		
+		<nav>
+			<ul>
+				<li><a href="#" class="active"><i class="fas fa-home"></i> Startseite</a></li>
+				<li><a href="#"><i class="fas fa-map-marked-alt"></i> Interaktive Karte</a></li>
+				<li><a href="#"><i class="fas fa-crown"></i> Kaiserliche Route</a></li>
+				<li><a href="#"><i class="fas fa-heart"></i> Favoriten</a></li>
+				<li><a href="#"><i class="fas fa-info-circle"></i> Reiseinformationen</a></li>
+			</ul>
+		</nav>
+		
+		<div class="ornament">❦ ✻ ❦ ✻ ❦</div>
+
+		<div class="main-container">
+			<div class="content-panel">
+				<div class="station-header">
+					<div class="station-number" id="stationNumber">1</div>
+					<h2 class="station-title" id="title">Stephansdom</h2>
+					<button class="favorite-btn" id="favoriteBtn">
+						<i class="far fa-heart"></i>
+					</button>
+				</div>
+				
+				<img id="img" class="station-image" src="https://via.placeholder.com/1200x700?text=Wiener+Sehenswürdigkeit" alt="Station">
+				
+				<p class="station-text" id="text">Der Stephansdom, gotisches Herz Wiens – Dach mit Doppeladler, Pummerin und historische Katakomben. Diese ikonische Kathedrale ist eines der bedeutendsten Bauwerke Österreichs und ein Meisterwerk der Gotik.</p>
+				
+				<div class="tour-progress">
+					<div class="progress-header">
+						<span>Tour-Fortschritt</span>
+						<span id="progressText">1/10 Stationen</span>
+					</div>
+					<div class="progress-bar">
+						<div class="progress-fill" id="progressFill" style="width: 10%;">10%</div>
+					</div>
+				</div>
+
+				<div class="controls">
+					<button id="prev" class="btn alt"><i class="fas fa-arrow-left"></i> Zurück</button>
+					<button id="play" class="btn"><i class="fas fa-play"></i> Vorlesen</button>
+					<button id="tourMode" class="btn"><i class="fas fa-road"></i> Tourmodus</button>
+					<button id="next" class="btn alt">Weiter <i class="fas fa-arrow-right"></i></button>
+				</div>
+				
+				<div class="tracking-controls">
+					<button id="startTracking" class="btn"><i class="fas fa-location-arrow"></i> Standortverfolgung</button>
+					<button id="stopTracking" class="btn alt"><i class="fas fa-stop"></i> Stopp</button>
+					<div>
+						<span class="status-indicator" id="trackingStatus"></span>
+						<span id="trackingStatusText">Inaktiv</span>
+					</div>
+				</div>
+				
+				<div class="nearest-stations">
+					<h3><i class="fas fa-map-marker-alt"></i> Nächste Stationen</h3>
+					<div id="nearestStationsList">
+						<p>Aktiviere die Standortverfolgung, um die nächsten Stationen zu sehen.</p>
+					</div>
+				</div>
+
+				<div class="station-list" id="stationList"></div>
+			</div>
+
+			<div class="map-panel">
+				<div id="map"></div>
+				
+				<div class="info-panel">
+					<h3><i class="fas fa-info-circle"></i> Standortinformationen</h3>
+					<div class="info-grid">
+						<div class="info-item">
+							<span class="info-label">Breitengrad</span>
+							<span class="info-value" id="latitude">—</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Längengrad</span>
+							<span class="info-value" id="longitude">—</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Genauigkeit</span>
+							<span class="info-value" id="accuracy">—</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Geschwindigkeit</span>
+							<span class="info-value" id="speed">—</span>
+						</div>
+					</div>
+				</div>
+				
+				<div class="info-panel">
+					<h3><i class="fas fa-route"></i> Routeninformation</h3>
+					<div class="info-grid">
+						<div class="info-item">
+							<span class="info-label">Aktuelle Station</span>
+							<span class="info-value" id="currentStation">Stephansdom</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Entfernung zur Station</span>
+							<span class="info-value" id="distanceToStation">—</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Geschätzte Zeit</span>
+							<span class="info-value" id="timeToStation">—</span>
+						</div>
+						<div class="info-item">
+							<span class="info-label">Routenstatus</span>
+							<span class="info-value" id="routeStatus">Nicht aktiv</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="ornament">❦ ✻ ❦ ✻ ❦</div>
+
+		<footer style="background-color:#3c2f2f; color:#f8e3c8; text-align:center; padding:25px; border-top:8px solid #d4af37;">
+			<p>© 2023 Kaiserliche Wien-Tour | Alle Rechte vorbehalten</p>
+			<p>Entworfen im klassischen Wiener Stil mit modernster Technologie</p>
+		</footer>
+	</div>
+
+	<div class="distance-notification" id="distanceNotification">
+		<i class="fas fa-volume-up"></i> Sie sind in der Nähe einer Station. Die Sprachausgabe wird gestartet.
+	</div>
+
+	<!-- Leaflet -->
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+	<script>
+		// Stationsdaten
+		const stations = [
+  /* 1-10 Stephansdom & Umgebung */
+  {id:"stephansdom", title:"Stephansdom", lat:48.20849, lng:16.37308, img:"https://via.placeholder.com/1200x700?text=Stephansdom", text:"Der Stephansdom, liebevoll „Steffl“ genannt, ist das gotische Herz Wiens am Stephansplatz. Seit 1365 Domkirche, später Kathedrale und seit 1723 Metropolitankirche, beeindruckt er mit hohen Gewölben, kunstvollen Glasfenstern und filigranen Skulpturen. Das bunte Dach zeigt den Doppeladler und Wiener Wappen. Die Pummerin, größte Glocke Österreichs, erklingt feierlich. Unterirdisch liegen Katakomben. Der Stephansdom vereint Geschichte, Kunst und Glauben und bleibt unvergesslich für jeden Besucher."},
+  {id:"pummerin", title:"Pummerin (Glocke)", lat:48.2087, lng:16.3732, img:"https://via.placeholder.com/1200x700?text=Pummerin", text:"Die Pummerin ist die berühmte Glocke des Stephansdoms in Wien und die größte Glocke Österreichs. Sie wiegt über 21 Tonnen und wurde aus Bronze gegossen. Ihr tiefer, kräftiger Klang ertönt zu besonderen Anlässen und feiert wichtige Feste. Die Glocke symbolisiert Tradition, Kunstfertigkeit und Glauben zugleich. Besucher am Stephansplatz halten oft ehrfürchtig inne, wenn ihr mächtiger Ton durch die Stadt hallt und Geschichte und Spiritualität miteinander verbindet."},
+  {id:"katakomben", title:"Katakomben des Stephansdoms", lat:48.2083, lng:16.3728, img:"https://via.placeholder.com/1200x700?text=Katakomben", text:"Die Katakomben des Stephansdoms liegen unter der Kirche und sind über Jahrhunderte gegraben worden. Sie beherbergen Gräber von Bürgern, Adligen und Geistlichen, Zeugnisse vergangener Zeiten. In den kühlen, dunklen Gängen spürt man die Geschichte Wiens fast greifbar. Die Katakomben sind geheimnisvoll, faszinierend und zugleich ehrfürchtig. Besucher tauchen hier in die verborgene Seite des Doms ein, erleben Geschichte, Kunst und Glauben unter der Erde und spüren die Jahrhunderte der Stadt."},
+  {id:"stephansplatz", title:"Stephansplatz", lat:48.2085, lng:16.3735, img:"https://via.placeholder.com/1200x700?text=Stephansplatz", text:"Der Stephansplatz ist das pulsierende Herz Wiens, direkt vor dem Stephansdom. Hier treffen Geschichte, Kultur und Alltag aufeinander. Touristen bewundern die gotische Architektur, während Wiener ihrem Alltag nachgehen. Cafés, Geschäfte und Straßenmusikanten prägen das lebendige Treiben. Besonders eindrucksvoll ist der Blick auf den Steffl mit seinem farbenprächtigen Dach. Der Stephansplatz verbindet Vergangenheit und Gegenwart, zieht Besucher an und macht die Wiener Innenstadt zu einem Ort voller Leben, Geschichte und Atmosphäre."},
+  {id:"graben", title:"Graben", lat:48.20836, lng:16.3725, img:"https://via.placeholder.com/1200x700?text=Graben", text:"Der Graben ist eine der berühmtesten Straßen Wiens, nur wenige Schritte vom Stephansplatz entfernt. Früher ein römischer Abwassergraben, entwickelte er sich zu einer eleganten Einkaufs- und Flaniermeile. Hier reihen sich exklusive Geschäfte, historische Gebäude und Cafés aneinander. Straßenkünstler beleben das Viertel, während Touristen die prachtvolle Architektur bewundern. Der Graben verbindet Geschichte und modernes Leben, ist Treffpunkt für Wiener und Besucher und spiegelt die lebendige Atmosphäre der Innenstadt wider."},
+  {id:"pestsaule", title:"Pestsäule", lat:48.2082, lng:16.3726, img:"https://via.placeholder.com/1200x700?text=Pests%C3%A4ule", text:"Die Pestsäule auf dem Graben in Wien ist ein barockes Denkmal und erinnert an die Pestepidemie von 1679. Reich verziert mit Engeln, Heiligen und allegorischen Figuren, zeigt sie Dankbarkeit und Glauben der Stadtbewohner. Besucher bewundern die kunstvollen Details und die Höhe der Säule, die als Symbol für Überwindung von Leid und Krankheit steht. Die Pestsäule verbindet Geschichte, Kunst und Spiritualität inmitten der Wiener Innenstadt."},
+  {id:"peterskirche", title:"Peterskirche", lat:48.2078, lng:16.3721, img:"https://via.placeholder.com/1200x700?text=Peterskirche", text:"Die Peterskirche in Wien ist eine prächtige Barockkirche nahe dem Graben. Sie beeindruckt mit ihrer großen Kuppel, kunstvollen Fresken und reich verzierten Altären. Ursprünglich im 18. Jahrhundert erbaut, ist sie ein Meisterwerk barocker Architektur. Besucher bewundern die harmonische Mischung aus Licht, Farbe und Skulptur. Die Peterskirche dient sowohl als Ort der Andacht als auch als kulturelles Highlight und zieht Touristen und Einheimische gleichermaßen an."},
+  {id:"kohlmarkt", title:"Kohlmarkt", lat:48.20693, lng:16.37248, img:"https://via.placeholder.com/1200x700?text=Kohlmarkt", text:"Der Kohlmarkt ist eine elegante Einkaufsstraße in Wiens Innenstadt, unweit vom Stephansplatz. Schon im Mittelalter bekannt, entwickelte er sich zu einer Straße mit exklusiven Boutiquen, Schmuckgeschäften und Cafés. Historische Gebäude und prachtvolle Fassaden prägen das Bild. Touristen flanieren hier, bewundern Architektur und Luxusläden, während Wiener die besondere Atmosphäre genießen. Der Kohlmarkt verbindet Tradition, Geschichte und gehobenes Stadtleben und ist ein Symbol für Wiens stilvolle Innenstadt."},
+  {id:"naglergasse", title:"Naglergasse", lat:48.2075, lng:16.3730, img:"https://via.placeholder.com/1200x700?text=Naglergasse", text:"Die Naglergasse ist eine charmante Gasse in der Wiener Innenstadt, nur wenige Schritte vom Stephansplatz entfernt. Sie verbindet historische Gebäude, kleine Geschäfte und Cafés und vermittelt das Flair alter Stadtviertel. Touristen schlendern hier gern, um die Architektur und das lebendige Stadtleben zu genießen. Die Naglergasse ist ruhig und gleichzeitig lebendig, ein idealer Ort, um Geschichte, Kultur und Wiener Alltag in unmittelbarer Nähe zum Stephansdom zu erleben."},
+  {id:"goldenuhr", title:"Goldene Uhrenstatue (Ecke Graben)", lat:48.2081, lng:16.3729, img:"https://via.placeholder.com/1200x700?text=Goldene+Uhr", text:"An der Ecke Graben in Wien steht die berühmte Goldene Uhrenstatue, ein beliebtes Fotomotiv für Touristen. Die prächtige Uhr verbindet Kunst, Handwerk und Geschichte und erinnert an Wiens Traditionen im Uhrmacherhandwerk. Besonders im Sonnenlicht glänzt das goldene Zifferblatt eindrucksvoll. Passanten bewundern die filigranen Details und die künstlerische Gestaltung. Die Statue ist ein charmantes Highlight der Innenstadt und fügt sich harmonisch in das historische Flair des Grabens ein."},
+
+  /* 11-25 Hofburg und Umfeld */
+  {id:"michaelerplatz", title:"Michaelerplatz", lat:48.2066, lng:16.3659, img:"https://via.placeholder.com/1200x700?text=Michaelerplatz", text:"Der Michaelerplatz liegt direkt vor der Hofburg und ist ein historischer Ort in Wien. Umgeben von prächtigen Gebäuden und Cafés zieht er Besucher an. Besonders faszinierend sind die römischen Fundamente und Ausgrabungen, die unter Glas sichtbar sind und Zeugnisse der antiken Stadt Vindobona zeigen. Der Platz verbindet Geschichte, Architektur und städtisches Leben und bietet einen einzigartigen Einblick in Wiens römische Vergangenheit mitten in der modernen Innenstadt."},
+  {id:"looshaus", title:"Looshaus", lat:48.2068, lng:16.3649, img:"https://via.placeholder.com/1200x700?text=Looshaus", text:"Das Looshaus am Michaelerplatz ist ein Meisterwerk der modernen Architektur in Wien. Entworfen von Adolf Loos und 1911 fertiggestellt, gilt es als frühes Beispiel funktionalistischen Designs. Die schlichte Fassade ohne überflüssigen Schmuck sticht zwischen historischen Gebäuden hervor. Heute beherbergt das Gebäude elegante Geschäfte. Besucher bewundern die klare Linienführung, die kontrastreiche Wirkung zur Hofburg und die innovative Gestaltung, die die Wiener Architekturgeschichte nachhaltig geprägt hat."},
+  {id:"spanishriding", title:"Spanische Hofreitschule", lat:48.2063, lng:16.3656, img:"https://via.placeholder.com/1200x700?text=Spanische+Hofreitschule", text:"Die Spanische Hofreitschule in Wien ist weltberühmt für ihre klassischen Lipizzaner-Pferde und die jahrhundertealte Reitkunst. Gegründet im 16. Jahrhundert, zeigt sie heute präzise Dressurvorführungen in der Winterreitschule. Besucher erleben die Eleganz der Pferde, das harmonische Zusammenspiel von Reiter und Tier und die traditionelle Musik. Die Hofreitschule verbindet Kultur, Geschichte und Kunstfertigkeit und gilt als lebendiges Symbol der Wiener Tradition im Reitsport und höfischen Leben."},
+  {id:"michaelertrakt", title:"Michaelertrakt (Hofburg)", lat:48.2065, lng:16.3658, img:"https://via.placeholder.com/1200x700?text=Michaelertrakt", text:"Der Michaelertrakt der Hofburg in Wien ist ein prächtiger Bau, der den Michaelerplatz mit der Hofburg verbindet. Er wurde im 19. Jahrhundert im Stil der Neorenaissance errichtet und beeindruckt mit eleganten Bögen, Säulen und Skulpturen. Besucher können hier die prunkvollen Innenhöfe betreten und die Geschichte der kaiserlichen Residenz erleben. Der Michaelertrakt verbindet Architektur, Kultur und Geschichte und ist ein bedeutendes Wahrzeichen im Herzen Wiens."},
+  {id:"hofburg_innenhof", title:"Hofburg Innenhof", lat:48.2069, lng:16.3648, img:"https://via.placeholder.com/1200x700?text=Hofburg+Innenhof", text:"Der Innenhof der Hofburg in Wien ist ein zentraler Ort der kaiserlichen Residenz und beeindruckt mit historischer Architektur. Umgeben von prächtigen Gebäuden, Arkaden und Skulpturen, spürt man hier die Geschichte der Habsburger. Besucher können die Ruhe des Hofes genießen, während sie die kunstvollen Details bewundern. Der Innenhof verbindet Eleganz, Tradition und Wiener Geschichte und bietet einen besonderen Einblick in das Leben und die Architektur einer der bedeutendsten Residenzen Europas."},
+  {id:"kaiserappartements", title:"Kaiserappartements", lat:48.2067, lng:16.3657, img:"https://via.placeholder.com/1200x700?text=Kaiserappartements", text:"Die Kaiserappartements in der Wiener Hofburg zeigen den prunkvollen Lebensstil der Habsburger. Sie sind reich mit Möbeln, Gemälden und kunstvollen Dekorationen ausgestattet. Besucher können die prunkvollen Räume besichtigen und erhalten Einblicke in das höfische Leben vergangener Jahrhunderte. Die Appartements verbinden Geschichte, Kunst und Kultur, lassen die Vergangenheit lebendig werden und zeigen eindrucksvoll die Macht, Eleganz und den Geschmack der kaiserlichen Familie im Herzen Wiens."},
+  {id:"sisimuseum", title:"Sisi-Museum", lat:48.2067, lng:16.3659, img:"https://via.placeholder.com/1200x700?text=Sisi+Museum", text:"Das Sisi-Museum in der Wiener Hofburg widmet sich dem Leben von Kaiserin Elisabeth, besser bekannt als Sisi. Besucher erfahren Details über ihr Leben, ihre Mode, persönliche Gegenstände und Tagebücher. Die Ausstellung zeigt die elegante Erscheinung der Kaiserin ebenso wie ihre privaten Gedanken und Herausforderungen. Das Museum verbindet Geschichte, Persönlichkeit und Wiener Kaisertradition und ermöglicht einen faszinierenden Einblick in das Leben einer der berühmtesten Frauen des 19. Jahrhunderts."},
+  {id:"schatzkammer", title:"Schatzkammer (Imperiale)", lat:48.20699, lng:16.36578, img:"https://via.placeholder.com/1200x700?text=Schatzkammer", text:"Die Schatzkammer der Wiener Hofburg beherbergt wertvolle Schätze der Habsburger Dynastie. Besucher bestaunen Kronen, Zepter, Insignien und kunstvolle Juwelen, die Macht, Reichtum und Geschichte der Kaiser symbolisieren. Besonders beeindruckend sind die Reichskrone und das Erzherzogliche Juwelenensemble. Die Schatzkammer verbindet Kunstfertigkeit, Geschichte und Politik und ermöglicht einen faszinierenden Einblick in das höfische Leben und die prachtvolle Ausstattung einer der bedeutendsten Dynastien Europas im Herzen Wiens."},
+  {id:"hofkapelle", title:"Hofburgkapelle (Burgkapelle)", lat:48.2064, lng:16.3661, img:"https://via.placeholder.com/1200x700?text=Hofkapelle", text:"Die Hofburgkapelle, auch Burgkapelle genannt, befindet sich in der Wiener Hofburg und ist berühmt für den Wiener Hofmusikkorps und den weltbekannten Wiener Sängerknabenchor. Besucher erleben hier regelmäßige Gottesdienste und Konzerte in historischer Atmosphäre. Die Kapelle beeindruckt mit barocker Architektur, kunstvollen Fresken und prächtigen Altären. Sie verbindet Glaube, Musik und Geschichte und ist ein bedeutender Ort religiöser und kultureller Tradition im Herzen Wiens."},
+  {id:"augustinerkirche", title:"Augustinerkirche", lat:48.2066, lng:16.3672, img:"https://via.placeholder.com/1200x700?text=Augustinerkirche", text:"Die Augustinerkirche liegt in der Wiener Innenstadt, unweit der Hofburg, und ist ein bedeutendes barockes Kirchenbauwerk. Sie wurde im 14. Jahrhundert gegründet und beeindruckt mit kunstvollen Altären, Kapellen und historischen Grabmälern. Besonders berühmt ist sie für die Kaiserhochzeiten und kaiserlichen Zeremonien. Besucher spüren hier Geschichte, Architektur und Spiritualität zugleich. Die Kirche verbindet religiöse Tradition, kaiserliche Geschichte und Wiener Kultur auf einzigartige Weise."},
+  {id:"nationalbibliothek", title:"Österreichische Nationalbibliothek (Prunksaal)", lat:48.2059, lng:16.3652, img:"https://via.placeholder.com/1200x700?text=Nationalbibliothek", text:"Der Prunksaal der Österreichischen Nationalbibliothek in Wien gilt als einer der schönsten Bibliothekssäle der Welt. Er beeindruckt mit barocker Architektur, kunstvollen Deckenfresken und deckenhohen Bücherregalen. Besucher tauchen hier in die Geschichte der Literatur, Wissenschaft und des Wissens ein. Der Prunksaal verbindet Kunst, Kultur und Bildung und zeigt die prachtvolle Sammlung von Büchern, Handschriften und historischen Dokumenten, die die österreichische Geschichte und das Erbe der Habsburger lebendig machen."},
+  {id:"heldenplatz", title:"Heldenplatz", lat:48.2053, lng:16.3579, img:"https://via.placeholder.com/1200x700?text=Heldenplatz", text:"Der Heldenplatz liegt vor der Wiener Hofburg und ist ein zentraler Ort der Geschichte und Politik. Er wird von imposanten Reiterstatuen, darunter Erzherzog Karl, geprägt. Der Platz ist Schauplatz historischer Ereignisse und politischer Kundgebungen. Besucher genießen den weiten Blick auf die Hofburg, die Museen und die umliegende Architektur. Der Heldenplatz verbindet Geschichte, Kultur und Wiener Lebensgefühl und ist ein Symbol für Macht, Erinnerung und urbanes Leben in der Innenstadt."},
+  {id:"burgtor", title:"Burgtor (Heldentor)", lat:48.2054, lng:16.3586, img:"https://via.placeholder.com/1200x700?text=Burgtor", text:"Das Burgtor, auch Heldentor genannt, befindet sich am Heldenplatz in Wien und ist ein imposantes historisches Tor. Es wurde als Symbol militärischer Macht und kaiserlicher Präsenz errichtet. Besucher bewundern die massiven Torbögen, Reliefs und die kunstvollen Verzierungen. Das Burgtor verbindet Geschichte, Architektur und Symbolik und markiert zugleich den Übergang zwischen dem öffentlichen Platz und der Hofburg. Es ist ein bedeutendes Wahrzeichen der Wiener Innenstadt."},
+  {id:"neueburg", title:"Die Neue Burg", lat:48.2057, lng:16.3595, img:"https://via.placeholder.com/1200x700?text=Neue+Burg", text:"Die Neue Burg ist ein beeindruckender Teil der Wiener Hofburg und wurde Ende des 19. Jahrhunderts fertiggestellt. Sie beeindruckt mit monumentaler Architektur, großen Sälen und prunkvollen Fassaden. Heute beherbergt sie Museen, Ausstellungen und Sammlungen der österreichischen Geschichte. Besucher können hier Kunst, Kultur und Geschichte hautnah erleben. Die Neue Burg verbindet kaiserliche Pracht, Museumswelten und Wiener Architektur und ist ein bedeutendes Wahrzeichen im Herzen der Stadt."},
+  {id:"volksgarten", title:"Willkommen im Volksgarten, einem historischen Park Wiens! Ursprünglich im 19. Jahrhundert auf den Mauern der alten Stadtbefestigung angelegt, diente er als Ort der Erholung und repräsentativen Gartenkunst. Besonders bekannt ist der Rosengarten mit Hunderten verschiedener Rosenarten. Beachten Sie auch das Theseus-Tempelchen, ein klassizistisches Bauwerk. Der Volksgarten verbindet Wiener Geschichte, Architektur und Gartentradition und zeigt, wie die Stadt im Laufe der Jahrhunderte ihre Räume für Kultur und Erholung gestaltete.", lat:48.2058, lng:16.3669, img:"https://via.placeholder.com/1200x700?text=Volksgarten", text:"Volksgarten (Rosengarten)"},
+
+  /* 26-50 Ringstraße & Prachtbauten */
+  {id:"burgtheater", title:"Burgtheater", lat:48.2103, lng:16.3650, img:"https://via.placeholder.com/1200x700?text=Burgtheater", text:"Willkommen vor dem Burgtheater, einem der bedeutendsten Theater Europas! Gegründet 1741, wurde es im 19. Jahrhundert am heutigen Ring errichtet und gilt als Herzstück der österreichischen Theatertradition. Berühmte Dramatiker und Schauspieler traten hier auf. Beachten Sie die prächtige Fassade mit allegorischen Figuren und die kunstvollen Stuckarbeiten innen. Das Burgtheater verbindet Kultur, Geschichte und Wiener Theaterkunst und ist ein unverzichtbarer Teil der Stadtgeschichte."},
+  {id:"cafelandtmann", title:"Café Landtmann", lat:48.2094, lng:16.3671, img:"https://via.placeholder.com/1200x700?text=Caf%C3%A9+Landtmann", text:"Hier befindet sich das Café Landtmann, gegründet 1873 und eines der berühmtesten Wiener Traditionscafés. Stellen Sie sich vor, wie Freud, Peter Altenberg oder Politiker hier saßen und lebhafte Gespräche führten. Beachten Sie die elegante Holzvertäfelung und die originalen Sitzgruppen. Heute spürt man noch die Atmosphäre vergangener Zeiten. Wenn wir eintreten, erleben Sie Wiener Kaffeehauskultur hautnah – ein Ort, an dem Geschichte, Kunst und Alltag auf charmante Weise zusammenkommen."},
+  {id:"universitat", title:"Universität Wien", lat:48.2091, lng:16.3676, img:"https://via.placeholder.com/1200x700?text=Universit%C3%A4t+Wien", text:"Hier befindet sich die Universität Wien, gegründet 1365, eine der ältesten Hochschulen im deutschen Sprachraum. Viele berühmte Gelehrte, darunter Sigmund Freud und Erwin Schrödinger, lehrten und forschten hier. Beachten Sie die prächtige Fassade und die historischen Innenhöfe. Während wir vorbeigehen, spüren Sie die Jahrhunderte an Wissen, Forschung und Bildung. Die Universität verbindet Geschichte, Wissenschaft und Wiener Tradition auf beeindruckende Weise mitten in der Innenstadt."},
+  {id:"arkadenhof", title:"Arkadenhof der Uni", lat:48.2090, lng:16.3677, img:"https://via.placeholder.com/1200x700?text=Arkadenhof", text:"Hier befindet sich der Arkadenhof der Universität Wien, ein historischer Innenhof aus der Zeit der Gründung im 14. Jahrhundert. Die eleganten Arkaden und Bögen zeugen von mittelalterlicher Architektur. Früher versammelten sich hier Studenten und Gelehrte, heute können Besucher die Ruhe und Atmosphäre genießen. Während wir hindurchgehen, spüren Sie die Jahrhunderte an Bildung, Forschung und Tradition, die diesen Hof zu einem besonderen Ort der Universität und Wiens machen."},
+  {id:"votivkirche", title:"Votivkirche", lat:48.2164, lng:16.3667, img:"https://via.placeholder.com/1200x700?text=Votivkirche", text:"Hier befindet sich die Votivkirche, eine prächtige neugotische Kirche nahe der Ringstraße. Sie wurde 1856 nach einem missglückten Attentat auf Kaiser Franz Joseph errichtet und ist ein Symbol für Dankbarkeit und Glauben. Achten Sie auf die filigranen Türme, bunten Glasfenster und kunstvollen Details innen. Während wir vorbeigehen, spüren Sie die Verbindung von Geschichte, Architektur und Wiener Kultur, die diese Kirche zu einem bedeutenden Wahrzeichen der Stadt macht."},
+  {id:"schottenring", title:"Schottenring", lat:48.2135, lng:16.3665, img:"https://via.placeholder.com/1200x700?text=Schottenring", text:"Hier befinden wir uns am Schottenring, einer der zentralen Straßen Wiens entlang des Rings. Er ist nach dem Schottenkloster benannt, das im Mittelalter hier stand. Beachten Sie die historische Architektur, prächtigen Gebäude und modernen Bauten, die die Geschichte Wiens widerspiegeln. Während wir entlanggehen, spüren Sie, wie die Stadt Vergangenheit und Gegenwart verbindet. Der Schottenring ist nicht nur Verkehrsweg, sondern auch Teil Wiens kultureller und historischer Identität."},
+  {id:"altesbourse", title:"Alte Börse", lat:48.2126, lng:16.3692, img:"https://via.placeholder.com/1200x700?text=Alte+B%C3%B6rse", text:"Hier befindet sich die Alte Börse, ein historisches Gebäude aus dem 19. Jahrhundert am Schottenring. Früher wurden hier Wertpapiere und Handelsgeschäfte abgewickelt, heute erinnert die Fassade an Wiens wirtschaftliche Vergangenheit. Achten Sie auf die klassizistischen Säulen und kunstvollen Details. Während wir vorbeigehen, können Sie die Bedeutung des Handels für die Stadt erkennen. Die Alte Börse verbindet Wiener Geschichte, Architektur und Wirtschaftstradition auf eindrucksvolle Weise."},
+  {id:"schottenstift", title:"Schottenstift", lat:48.2121, lng:16.3690, img:"https://via.placeholder.com/1200x700?text=Schottenstift", text:"Hier befindet sich das Schottenstift, das Benediktinerkloster der Schottenmönche, gegründet 1155 von irischen Mönchen. Es ist eines der ältesten Klöster Wiens und beeindruckt mit romanischer und barocker Architektur. Achten Sie auf die Kirche, den Kreuzgang und die historischen Fresken. Während wir hindurchgehen, spüren Sie die Jahrhunderte an religiöser Tradition, Bildung und Kunst, die dieses Kloster zu einem bedeutenden Zeugnis Wiens und seiner kulturellen Geschichte machen."},
+  {id:"palaisliechtenstein", title:"Palais Liechtenstein (Außen)", lat:48.2050, lng:16.3630, img:"https://via.placeholder.com/1200x700?text=Palais+Liechtenstein", text:"Hier befindet sich das Palais Liechtenstein, ein prachtvolles Barockpalais in der Wiener Innenstadt. Es wurde im 17. Jahrhundert erbaut und beeindruckt mit eleganten Fassaden, kunstvollen Stuckarbeiten und historischen Sälen. Früher lebten hier Mitglieder der Fürstenfamilie Liechtenstein. Während wir vorbeigehen, spüren Sie die kaiserliche Pracht und den Einfluss der Adelsfamilien auf Wien. Das Palais verbindet Architektur, Geschichte und gesellschaftliche Tradition auf eindrucksvolle Weise."},
+  {id:"parlament", title:"Parlament", lat:48.2086, lng:16.3606, img:"https://via.placeholder.com/1200x700?text=Parlament", text:"Hier befindet sich das Parlamentsgebäude Wiens, errichtet Ende des 19. Jahrhunderts im Stil des griechischen Tempels. Achten Sie auf die prächtigen Säulen, die Pallas-Athene-Statue und die kunstvollen Reliefs. Früher wurden hier Gesetze des Kaisertums und später der Republik beschlossen. Während wir vorbeigehen, spüren Sie die Bedeutung des Gebäudes für Politik, Geschichte und Demokratie in Österreich. Das Parlament verbindet Architektur, Macht und historische Tradition mitten in Wien."},
+  {id:"pallasathene", title:"Pallas Athene Statue", lat:48.2086, lng:16.3602, img:"https://via.placeholder.com/1200x700?text=Pallas+Athene", text:"Hier befindet sich die Pallas-Athene-Statue, die das Parlamentsgebäude bewacht. Sie wurde Ende des 19. Jahrhunderts geschaffen und symbolisiert Weisheit, Gerechtigkeit und demokratisches Denken. Achten Sie auf die Details: Helm, Schild, Speer und die Eule als Symbol der Klugheit. Während wir hier stehen, können Sie die symbolische Verbindung zwischen antiker Weisheit und moderner Gesetzgebung erkennen. Die Statue ist ein eindrucksvolles Beispiel für Wieners historische und künstlerische Traditionen."},
+  {id:"rathaus", title:"Rathaus", lat:48.21003, lng:16.36050, img:"https://via.placeholder.com/1200x700?text=Rathaus", text:"Hier befindet sich das Wiener Rathaus, entworfen von Friedrich von Schmidt und Ende des 19. Jahrhunderts fertiggestellt. Der neugotische Bau beeindruckt mit Türmen, verzierten Fassaden und dem berühmten Rathausturm mit der Rathausmann-Statue. Früher geplant als Verwaltungszentrum, dient es bis heute der Stadtregierung. Während wir vorbeigehen, erkennen Sie die meisterhafte Architektur, die Vision der Architekten und die Verbindung von Macht, Geschichte und Wiener Baukunst."},
+  {id:"rathausmann", title:"Rathausmann (Türmchenfigur)", lat:48.2101, lng:16.3604, img:"https://via.placeholder.com/1200x700?text=Rathausmann", text:"Hier oben auf dem Turm des Wiener Rathauses befindet sich der Rathausmann, die berühmte Statue und Wahrzeichen der Stadt. Geschaffen 1882 von Franz Gastell, symbolisiert er Bürgerstolz, Schutz und Macht. Beachten Sie die detailreiche Rüstung, den Helm und die Haltung des Mannes. Während wir nach oben schauen, erkennen Sie, wie Architekten und Künstler gemeinsam ein Symbol für Wien schufen, das seit über einem Jahrhundert die Stadt überblickt."},
+  {id:"rathausplatz", title:"Rathausplatz", lat:48.2105, lng:16.3598, img:"https://via.placeholder.com/1200x700?text=Rathausplatz", text:"Hier befinden wir uns am Rathausplatz, dem zentralen Vorplatz des Wiener Rathauses. Er dient als Bühne für Feste, Märkte und Veranstaltungen, darunter der berühmte Christkindlmarkt. Beachten Sie die Architektur des Rathauses und die umliegenden historischen Gebäude. Während wir hier stehen, spüren Sie das Zusammenspiel von Geschichte, Kultur und städtischem Leben. Der Platz ist Treffpunkt für Einheimische und Besucher und zeigt Wiens lebendige Traditionen mitten in der Innenstadt."},
+  {id:"volkstheater", title:"Volkstheater", lat:48.2076, lng:16.3576, img:"https://via.placeholder.com/1200x700?text=Volkstheater", text:"Hier befindet sich das Volkstheater, eröffnet 1889 und eines der größten Theater Wiens. Entworfen von Ferdinand Fellner und Hermann Helmer, beeindruckt es mit neobarocker Fassade und prächtigen Sälen. Früher war es Treffpunkt für Theaterliebhaber, heute werden Stücke von klassisch bis modern gezeigt. Während wir vorbeigehen, spüren Sie die Bedeutung für Wiener Kultur und Unterhaltung. Das Volkstheater verbindet Geschichte, Architektur und künstlerisches Leben auf eindrucksvolle Weise."},
+  {id:"museumsquartier", title:"MuseumsQuartier (MQ)", lat:48.2039, lng:16.3594, img:"https://via.placeholder.com/1200x700?text=MuseumsQuartier", text:"Hier befindet sich das MuseumsQuartier, eines der größten Kulturareale der Welt, eröffnet 2001. Historische Hofstallungen wurden mit moderner Architektur kombiniert, um Museen, Ausstellungsräume und Kulturzentren zu beherbergen. Besucher erleben hier Kunst, Design und Performance. Beachten Sie die Mischung aus barocken Gebäuden und modernen Bauwerken. Während wir hindurchgehen, spüren Sie, wie Wien Tradition und zeitgenössische Kultur verbindet und das MuseumsQuartier zu einem lebendigen Treffpunkt für Einheimische und Touristen macht."},
+  {id:"naturhistorisch", title:"Naturhistorisches Museum", lat:48.2037, lng:16.3590, img:"https://via.placeholder.com/1200x700?text=Naturhistorisches+Museum", text:"Hier befindet sich das Naturhistorische Museum, eröffnet 1889 und direkt gegenüber der Kunsthistorischen Museumsanlage. Entworfen von Gottfried Semper und Carl Hasenauer, beeindruckt es mit prunkvoller Fassade und imposanten Kuppeln. Im Inneren erwarten Besucher umfangreiche Sammlungen zu Mineralien, Fossilien, Tieren und Vögeln. Während wir vorbeigehen, spüren Sie die Verbindung von Wissenschaft, Geschichte und Architektur. Das Museum zeigt Wiens Bedeutung als Zentrum von Forschung und Bildung eindrucksvoll."},
+  {id:"kunsthistorisch", title:"Kunsthistorisches Museum", lat:48.2036, lng:16.3606, img:"https://via.placeholder.com/1200x700?text=Kunsthistorisches+Museum", text:"Hier befindet sich das Kunsthistorische Museum, eröffnet 1891 und erbaut nach Plänen von Gottfried Semper und Carl Hasenauer. Die prächtige Fassade, Kuppeln und kunstvollen Skulpturen beeindrucken schon von außen. Im Inneren erwarten Sie Meisterwerke von Künstlern wie Bruegel, Rubens und Vermeer. Während wir vorbeigehen, spüren Sie die Verbindung von Kunst, Geschichte und kaiserlicher Sammlungstradition. Das Museum ist ein zentraler Ort für Kultur und Wiener Kunstgeschichte."},
+  {id:"mariatheresienplatz", title:"Maria-Theresien-Platz", lat:48.2039, lng:16.3600, img:"https://via.placeholder.com/1200x700?text=Maria-Theresien-Platz", text:"Hier befinden wir uns am Maria-Theresien-Platz, einem der größten Plätze Wiens. Er wurde nach Kaiserin Maria Theresia benannt und verbindet das Kunsthistorische und das Naturhistorische Museum. In der Mitte steht das imposante Maria-Theresien-Denkmal, umgeben von Statuen wichtiger Persönlichkeiten. Während wir hier gehen, spüren Sie die kaiserliche Geschichte, Architektur und Bedeutung des Platzes. Er ist ein zentraler Ort für Veranstaltungen und ein beliebter Treffpunkt in der Stadt."},
+  {id:"staatsoper", title:"Wiener Staatsoper", lat:48.2029, lng:16.3686, img:"https://via.placeholder.com/1200x700?text=Staatsoper", text:"Hier befindet sich die Wiener Staatsoper, eröffnet 1869 und entworfen von den Architekten August Sicard von Sicardsburg und Eduard van der Nüll. Das Gebäude beeindruckt mit historischer Fassade und prachtvollem Innenraum. Früher fanden hier kaiserliche Aufführungen statt, heute Opern und Ballette von Weltrang. Während wir vorbeigehen, spüren Sie die kulturelle Bedeutung Wiens als Musikstadt. Die Staatsoper verbindet Architektur, Geschichte und die weltberühmte Wiener Musiktradition auf eindrucksvolle Weise."},
+  {id:"musikverein", title:"Musikverein (Goldener Saal)", lat:48.2036, lng:16.3688, img:"https://via.placeholder.com/1200x700?text=Musikverein", text:"Hier befindet sich der Musikverein, erbaut 1870 nach Plänen von Theophil Hansen. Berühmt ist vor allem der Goldene Saal mit seiner prunkvollen Innenausstattung, Stuckverzierungen und perfekten Akustik. Früher fanden hier Konzerte des Wiener Philharmoniker Orchesters statt, heute zahlreiche klassische Aufführungen. Während wir hier stehen, spüren Sie die Verbindung von Musik, Architektur und Wiener Kulturgeschichte. Der Goldene Saal gilt als einer der schönsten Konzertsäle der Welt."},
+  {id:"karlsplatz", title:"Karlsplatz", lat:48.1989, lng:16.3724, img:"https://via.placeholder.com/1200x700?text=Karlsplatz", text:"Hier befinden wir uns am Karlsplatz, einem historischen und verkehrsreichen Platz Wiens. Er entstand im 18. Jahrhundert nach Plänen von Kaiser Karl VI. und beherbergt die beeindruckende Karlskirche. Beachten Sie die barocke Fassade, die Kuppel und die beiden Kolossal-Säulen. Während wir hier stehen, spüren Sie die Bedeutung des Platzes für Stadtplanung, Religion und Kultur. Der Karlsplatz verbindet Architektur, Geschichte und Wiener Lebensgefühl auf besondere Weise."},
+  {id:"karlskirche", title:"Karlskirche", lat:48.1985, lng:16.3720, img:"https://via.placeholder.com/1200x700?text=Karlskirche", text:"Hier befindet sich die Karlskirche, eine der prächtigsten Barockkirchen Wiens, erbaut Anfang des 18. Jahrhunderts nach Plänen von Johann Bernhard Fischer von Erlach. Sie wurde zu Ehren des Heiligen Karl Borromäus errichtet. Beachten Sie die riesige Kuppel, die beiden Säulen und das kunstvolle Innere. Während wir hier stehen, spüren Sie die religiöse, künstlerische und historische Bedeutung. Die Karlskirche ist ein herausragendes Beispiel barocker Architektur in Wien."},
+  {id:"wienmuseum", title:"Wien Museum (Karlsplatz)", lat:48.1987, lng:16.3726, img:"https://via.placeholder.com/1200x700?text=Wien+Museum", text:"Hier befindet sich das WienMuseum, das die Geschichte, Kultur und Entwicklung Wiens dokumentiert. Es wurde 1887 gegründet und zeigt Exponate zu Stadtgeschichte, Kunst und Alltagsleben. Beachten Sie historische Artefakte, Modelle und Fotografien, die das Leben vergangener Jahrhunderte veranschaulichen. Während wir vorbeigehen, spüren Sie, wie die Sammlung Vergangenheit und Gegenwart Wiens verbindet. Das WienMuseum bietet einen faszinierenden Einblick in die Kultur, Politik und das soziale Leben der Stadt."},
+
+  /* 51-70 Innenstadträume, Gassen & Paläste */
+  {id:"herrengasse", title:"Herrengasse", lat:48.2089, lng:16.3664, img:"https://via.placeholder.com/1200x700?text=Herrengasse", text:"Hier befinden wir uns in der Herrengasse, einer der ältesten und bedeutendsten Straßen Wiens. Schon im Mittelalter lebten hier wohlhabende Bürger und Adlige, daher der Name. Beachten Sie die prächtigen Palais, historischen Fassaden und versteckten Innenhöfe. Während wir entlanggehen, spüren Sie die Jahrhunderte an Geschichte und Architektur. Die Herrengasse verbindet Tradition, Kultur und städtisches Leben und zeigt eindrucksvoll, wie Wiener Adel und Bürgertum die Innenstadt prägten."},
+  {id:"palaisferstel", title:"Palais Ferstel", lat:48.2068, lng:16.3696, img:"https://via.placeholder.com/1200x700?text=Palais+Ferstel", text:"Hier befindet sich das Palais Ferstel, erbaut 1860 von Architekt Heinrich von Ferstel. Ursprünglich als Börse und Bankgebäude geplant, beeindruckt es heute mit neugotischer Fassade, eleganten Arkaden und prunkvollem Innenhof. Früher traf sich hier Wiens wirtschaftliche Elite, heute finden Cafés, Geschäfte und kulturelle Veranstaltungen statt. Während wir hindurchgehen, spüren Sie die Verbindung von Architektur, Geschichte und Wiener Lebensart, die dieses Palais zu einem besonderen Stadtjuwel macht."},
+  {id:"ferstelpassage", title:"Ferstel Passage", lat:48.2069, lng:16.3698, img:"https://via.placeholder.com/1200x700?text=Ferstel+Passage", text:"Hier befinden wir uns in der Ferstelpassage, Teil des Palais Ferstel und eröffnet 1860. Die elegante Passage mit Glasdach, Säulen und Stuckverzierungen verbindet Architektur, Handel und Wiener Lebensart. Früher trafen sich hier Bankiers, Händler und Künstler. Heute laden Cafés, Boutiquen und Galerien zum Flanieren ein. Während wir hindurchgehen, spüren Sie die Mischung aus Geschichte, Kultur und städtischem Flair, die diese Passage zu einem besonderen Wiener Erlebnis macht."},
+  {id:"cafecentral2", title:"Café Central", lat:48.2091, lng:16.3684, img:"https://via.placeholder.com/1200x700?text=Caf%C3%A9+Central", text:"Hier befindet sich das Café Central, eröffnet 1876, ein berühmtes Wiener Traditionscafé. Früher trafen sich hier Schriftsteller, Intellektuelle und Politiker wie Trotski, Freud und Altenberg. Beachten Sie die prächtige Einrichtung mit hohen Decken, Säulen und Kronleuchtern. Während wir hier stehen, können Sie die historische Atmosphäre spüren, die den Geist Wiens im 19. Jahrhundert bewahrt. Das Café verbindet Geschichte, Kultur und Wiener Kaffeehaus-Tradition auf besondere Weise."},
+  {id:"freyung", title:"Freyung (Platz)", lat:48.2098, lng:16.3689, img:"https://via.placeholder.com/1200x700?text=Freyung", text:"Hier befinden wir uns auf der Freyung, einem der ältesten Plätze Wiens. Schon im Mittelalter war sie ein zentraler Markt- und Versammlungsort. Beachten Sie die historischen Palais, wie das Palais Harrach, und die barocken Brunnen. Während wir hier gehen, spüren Sie die Jahrhunderte an Geschichte, Handel und gesellschaftlichem Leben. Die Freyung verbindet Wiener Tradition, Architektur und städtisches Flair und ist ein bedeutender Ort in der Innenstadt."},
+  {id:"palaisdaun", title:"Palais Daun-Kinsky", lat:48.2096, lng:16.3693, img:"https://via.placeholder.com/1200x700?text=Palais+Daun-Kinsky", text:"Hier befindet sich das Palais Daun-Kinsky, ein prächtiges Barockpalais in der Wiener Innenstadt. Es wurde im 18. Jahrhundert erbaut und beeindruckt mit kunstvollen Fassaden, Stuckarbeiten und eleganten Innenhöfen. Früher wohnten hier Mitglieder der Adelsfamilien Daun und Kinsky. Während wir vorbeigehen, spüren Sie die kaiserliche Pracht und die Bedeutung der Adelsresidenzen für Wiens Stadtbild. Das Palais verbindet Geschichte, Architektur und Wiener Tradition auf eindrucksvolle Weise."},
+  {id:"palaisharrach", title:"Palais Harrach", lat:48.2088, lng:16.3699, img:"https://via.placeholder.com/1200x700?text=Palais+Harrach", text:"Hier befindet sich das Palais Harrach, ein historisches Barockpalais am Platz Freyung. Es wurde im 17. Jahrhundert von der Adelsfamilie Harrach erbaut und beeindruckt mit prächtiger Fassade, Stuckverzierungen und kunstvollen Innenhöfen. Früher war es Treffpunkt von Politik und Gesellschaft. Während wir vorbeigehen, spüren Sie die Jahrhunderte an Geschichte, Kultur und aristokratischem Leben. Das Palais Harrach verbindet Wiener Architektur, Tradition und gesellschaftliche Bedeutung auf eindrucksvolle Weise."},
+  {id:"minoritenkirche", title:"Minoritenkirche", lat:48.2099, lng:16.3722, img:"https://via.placeholder.com/1200x700?text=Minoritenkirche", text:"Gotische Kirche mit ruhigem Innenraum."},
+  {id:"ballhausplatz", title:"Ballhausplatz (Regierung)", lat:48.2051, lng:16.3642, img:"https://via.placeholder.com/1200x700?text=Ballhausplatz", text:"Politisches Zentrum mit Kanzleramt in historischer Umgebung."},
+  {id:"judenplatz", title:"Judenplatz", lat:48.2080, lng:16.3665, img:"https://via.placeholder.com/1200x700?text=Judenplatz", text:"Platz mit jüdischer Geschichte und Mahnmal."},
+  {id:"holocaustmahnmal", title:"Holocaust-Mahnmal (Judenplatz)", lat:48.2079, lng:16.3664, img:"https://via.placeholder.com/1200x700?text=Holocaust-Mahnmal", text:"Denkmal und Ort der Erinnerung."},
+  {id:"stadttempel", title:"Stadttempel (Synagoge)", lat:48.2082, lng:16.3615, img:"https://via.placeholder.com/1200x700?text=Stadttempel", text:"Synagoge im Herzen der Stadt mit bewegter Geschichte."},
+  {id:"griechengasse", title:"Griechengasse", lat:48.2097, lng:16.3710, img:"https://via.placeholder.com/1200x700?text=Griechengasse", text:"Enge Gasse mit historischem Flair und versteckten Höfen."},
+  {id:"heiligenkreuzerhof", title:"Heiligenkreuzerhof", lat:48.2062, lng:16.3735, img:"https://via.placeholder.com/1200x700?text=Heiligenkreuzerhof", text:"Wiener Innenhof mit überliefertem Handwerk und Atmosphäre."},
+  {id:"jesuitenkirche", title:"Jesuitenkirche", lat:48.2093, lng:16.3728, img:"https://via.placeholder.com/1200x700?text=Jesuitenkirche", text:"Barocke Kirche nahe der Uni – reich gedeckter Innenraum."},
+  {id:"dominikanerkirche", title:"Dominikanerkirche", lat:48.2087, lng:16.3742, img:"https://via.placeholder.com/1200x700?text=Dominikanerkirche", text:"Historische Kirche mit klassischem Interieur."},
+  {id:"ankeruhr", title:"Ankeruhr (Hoher Markt)", lat:48.2086, lng:16.3683, img:"https://via.placeholder.com/1200x700?text=Ankeruhr", text:"Figurenuhr mit täglicher Parade – sehenswert und fotogen."},
+  {id:"vermaehlungsbrunnen", title:"Vermählungsbrunnen (Hoher Markt)", lat:48.2084, lng:16.3685, img:"https://via.placeholder.com/1200x700?text=Verm%C3%A4hlungsbrunnen", text:"Kleines Denkmal am historischen Platz."},
+  {id:"ruprechtskirche", title:"Ruprechtskirche", lat:48.2092, lng:16.3738, img:"https://via.placeholder.com/1200x700?text=Ruprechtskirche", text:"Älteste Kirche Wiens – Ursprung und mittelalterlicher Kern."},
+  {id:"salzgries", title:"Salzgries", lat:48.2080, lng:16.3739, img:"https://via.placeholder.com/1200x700?text=Salzgries", text:"Handelsstraße mit historischem Charakter."},
+
+  /* 71-90 Prater, Leopoldstadt, Augarten etc. */
+  {id:"praterhauptallee", title:"Prater Hauptallee", lat:48.2169, lng:16.3956, img:"https://via.placeholder.com/1200x700?text=Prater+Hauptallee", text:"Große Allee im Vergnügungspark und Naherholungsgebiet."},
+  {id:"riesenrad", title:"Wiener Riesenrad", lat:48.2168, lng:16.3953, img:"https://via.placeholder.com/1200x700?text=Wiener+Riesenrad", text:"Historisches Wahrzeichen und Aussichtspunkt über Wien."},
+  {id:"liliputbahn", title:"Liliputbahn (Praterbahn)", lat:48.2163, lng:16.3961, img:"https://via.placeholder.com/1200x700?text=Liliputbahn", text:"Kleine Parkbahn ideal für Familienrundfahrten."},
+  {id:"schweizerhaus", title:"Schweizerhaus (Prater)", lat:48.2175, lng:16.3955, img:"https://via.placeholder.com/1200x700?text=Schweizerhaus", text:"Legendäres Biergarten-Lokal mit Stelzen und rustikaler Küche."},
+  {id:"messe", title:"Messe Wien (Nahbereich)", lat:48.2156, lng:16.4032, img:"https://via.placeholder.com/1200x700?text=Messe+Wien", text:"Große Veranstaltungs- und Messelocation."},
+  {id:"stadionprater", title:"Ernst-Happel-Stadion (Prater)", lat:48.2167, lng:16.3941, img:"https://via.placeholder.com/1200x700?text=Ernst-Happel-Stadion", text:"Wiener Nationalstadion – EM/WM-Spiele und Konzerte."},
+  {id:"donauinsel", title:"Donauinsel", lat:48.2164, lng:16.4200, img:"https://via.placeholder.com/1200x700?text=Donauinsel", text:"Lange Freizeitinsel mit Radwegen, Stränden und Festivals."},
+  {id:"reichsbruecke", title:"Reichsbrücke", lat:48.2161, lng:16.4135, img:"https://via.placeholder.com/1200x700?text=Reichsbr%C3%BCcke", text:"Wichtige Brücke über die Donau mit Aussichtspunkten."},
+  {id:"karmelitermarkt", title:"Karmelitermarkt", lat:48.2195, lng:16.3821, img:"https://via.placeholder.com/1200x700?text=Karmelitermarkt", text:"Bunter Markt mit frischen Lebensmitteln und Cafés."},
+  {id:"augarten", title:"Augarten", lat:48.2160, lng:16.3609, img:"https://via.placeholder.com/1200x700?text=Augarten", text:"Barockpark mit Porzellanmanufaktur und historischen Flaktürmen."},
+
+  /* 81-100 Naschmarkt, Jugendstil, Schönbrunn, Hietzing */
+  {id:"naschmarkt", title:"Naschmarkt", lat:48.1995, lng:16.3631, img:"https://via.placeholder.com/1200x700?text=Naschmarkt", text:"Bunter Markt mit internationalen Ständen, Gastronomie und Flair."},
+  {id:"secession", title:"Secession (Beethovenfries)", lat:48.2008, lng:16.3671, img:"https://via.placeholder.com/1200x700?text=Secession", text:"Jugendstilgebäude mit berühmtem Beethovenfries von Klimt."},
+  {id:"wienflusspavillons", title:"Wienfluss-Pavillons", lat:48.1950, lng:16.3550, img:"https://via.placeholder.com/1200x700?text=Wienfluss+Pavillons", text:"Kleine Pavillons entlang des Wienflusses mit Café-Atmosphäre."},
+  {id:"theateranderwien", title:"Theater an der Wien", lat:48.2026, lng:16.3528, img:"https://via.placeholder.com/1200x700?text=Theater+an+der+Wien", text:"Opern- und Theatertradition mit modernen Produktionen."},
+  {id:"majolikahaus", title:"Majolikahaus (Otto Wagner)", lat:48.2002, lng:16.3561, img:"https://via.placeholder.com/1200x700?text=Majolikahaus", text:"Bekanntes Jugendstilhaus mit farbiger Keramikfassade."},
+  {id:"linkewienzeile", title:"Linke Wienzeile (Jugendstilhäuser)", lat:48.1972, lng:16.3556, img:"https://via.placeholder.com/1200x700?text=Linke+Wienzeile", text:"Otto Wagner und andere gestalten die Häuserzeile prächtig."},
+  {id:"ottomwagnerpavillon", title:"Otto Wagner Pavillon (Karlsplatz)", lat:48.1989, lng:16.3724, img:"https://via.placeholder.com/1200x700?text=Otto+Wagner+Pavillon", text:"Historischer Stationspavillon mit Jugendstil-Ornamentik."},
+  {id:"schleusen", title:"Schleusenanlagen am Wienfluss", lat:48.1925, lng:16.3540, img:"https://via.placeholder.com/1200x700?text=Schleusen", text:"Technik und Stadtgeschichte entlang des Flusses."},
+  {id:"margaretenhof", title:"Margaretenhof (Jugendstil-Hof)", lat:48.1903, lng:16.3622, img:"https://via.placeholder.com/1200x700?text=Margaretenhof", text:"Typischer Wiener Hof mit Jugendstil-Details."},
+
+  /* Schönbrunn & Hietzing cluster (Schönbrunn mehrfach) */
+  {id:"schonbrunn_palace", title:"Schönbrunn Palace (Schloss Schönbrunn)", lat:48.18486, lng:16.31224, img:"https://via.placeholder.com/1200x700?text=Sch%C3%B6nbrunn+Palace", text:"Ehemalige Sommerresidenz der Habsburger, großer Barockbau und UNESCO-Stätte."},
+  {id:"schonbrunn_park", title:"Schönbrunner Schlosspark", lat:48.1843, lng:16.3120, img:"https://via.placeholder.com/1200x700?text=Schlosspark", text:"Weite Gartenanlagen mit Gloriette, Brunnen und Spazierwegen."},
+  {id:"gloriette", title:"Gloriette (Schönbrunn Aussichtsplatz)", lat:48.1853, lng:16.3138, img:"https://via.placeholder.com/1200x700?text=Gloriette", text:"Aussichtsbelvedere mit Blick über den Park und die Stadt."},
+  {id:"tiergarten", title:"Tiergarten Schönbrunn (Zoo)", lat:48.1785, lng:16.3135, img:"https://via.placeholder.com/1200x700?text=Tiergarten", text:"Ältester Zoo der Welt, historisch und familienfreundlich."},
+  {id:"palmenhaus", title:"Palmenhaus Schönbrunn", lat:48.1799, lng:16.3107, img:"https://via.placeholder.com/1200x700?text=Palmenhaus", text:"Großes Gewächshaus mit exotischer Pflanzenwelt."},
+  {id:"orangerie", title:"Orangerie Schönbrunn", lat:48.1831, lng:16.3098, img:"https://via.placeholder.com/1200x700?text=Orangerie", text:"Historische Gewächshaus-Architektur und Veranstaltungen."},
+  {id:"hofkueche", title:"Schönbrunner Hofküche", lat:48.1850, lng:16.3125, img:"https://via.placeholder.com/1200x700?text=Hofk%C3%BCche", text:"Einblick in die kaiserliche Küchenpraxis und Hofservice."},
+  {id:"meidlinger_tor", title:"Meidlinger Tor (Nähe Park)", lat:48.1858, lng:16.3110, img:"https://via.placeholder.com/1200x700?text=Meidlinger+Tor", text:"Historischer Torzugang – Ausgangspunkt für Parkspaziergänge."},
+  {id:"schonbrunn_labyrinth", title:"Schönbrunner Labyrinth", lat:48.1840, lng:16.3136, img:"https://via.placeholder.com/1200x700?text=Labyrinth", text:"Verspielte Gartenanlage – ideal für Familien und Entdecker."},
+  {id:"uko_station", title:"Schönbrunn (U4 Station/Alter Bahnhof)", lat:48.1845, lng:16.3119, img:"https://via.placeholder.com/1200x700?text=U4+Sch%C3%B6nbrunn", text:"Historischer U-Bahnhof mit architektonischem Charme."}
+];
+
+		// UI-Elemente
+		const imgEl = document.getElementById('img');
+		const titleEl = document.getElementById('title');
+		const textEl = document.getElementById('text');
+		const stationNumberEl = document.getElementById('stationNumber');
+		const stationListEl = document.getElementById('stationList');
+		const playBtn = document.getElementById('play');
+		const prevBtn = document.getElementById('prev');
+		const nextBtn = document.getElementById('next');
+		const startTrackingBtn = document.getElementById('startTracking');
+		const stopTrackingBtn = document.getElementById('stopTracking');
+		const tourModeBtn = document.getElementById('tourMode');
+		const favoriteBtn = document.getElementById('favoriteBtn');
+		const trackingStatus = document.getElementById('trackingStatus');
+		const trackingStatusText = document.getElementById('trackingStatusText');
+		const nearestStationsList = document.getElementById('nearestStationsList');
+		const latitudeEl = document.getElementById('latitude');
+		const longitudeEl = document.getElementById('longitude');
+		const accuracyEl = document.getElementById('accuracy');
+		const speedEl = document.getElementById('speed');
+		const currentStationEl = document.getElementById('currentStation');
+		const distanceToStationEl = document.getElementById('distanceToStation');
+		const timeToStationEl = document.getElementById('timeToStation');
+		const routeStatusEl = document.getElementById('routeStatus');
+		const progressFillEl = document.getElementById('progressFill');
+		const progressTextEl = document.getElementById('progressText');
+		const distanceNotification = document.getElementById('distanceNotification');
+		const darkModeToggle = document.getElementById('darkModeToggle');
+
+		let currentIndex = 0;
+		let userMarker = null;
+		let watchId = null;
+		let userLocation = null;
+		let isTracking = false;
+		let isDarkMode = false;
+		let favorites = [];
+
+		// Karte initialisieren
+		const map = L.map('map').setView([48.2085, 16.373], 13);
+		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: '© OpenStreetMap'
+		}).addTo(map);
+
+		// Stationen zur Karte hinzufügen
+		const markers = [];
+		stations.forEach((station, index) => {
+			const marker = L.marker([station.lat, station.lng])
+				.addTo(map)
+				.bindPopup(`<b>${station.title}</b><br>${station.text.substring(0, 80)}...`);
+			
+			marker.on('click', () => {
+				goToStation(index);
+			});
+			
+			markers.push(marker);
+		});
+
+		// Stationsliste füllen
+		stations.forEach((station, index) => {
+			const button = document.createElement('button');
+			button.innerHTML = `
+				<div class="station-list-number">${index + 1}</div>
+				<div>${station.title}</div>
+			`;
+			button.addEventListener('click', () => {
+				goToStation(index);
+			});
+			stationListEl.appendChild(button);
+		});
+
+		// Funktionen
+		function goToStation(index) {
+			if (index < 0) index = 0;
+			if (index >= stations.length) index = stations.length - 1;
+			
+			currentIndex = index;
+			const station = stations[index];
+			
+			imgEl.src = station.img;
+			imgEl.alt = station.title;
+			titleEl.textContent = station.title;
+			stationNumberEl.textContent = index + 1;
+			textEl.textContent = station.text;
+			
+			// Marker hervorheben
+			markers.forEach(m => m.setOpacity(0.7));
+			markers[index].setOpacity(1);
+			markers[index].openPopup();
+			
+			// Karte zentrieren
+			map.setView([station.lat, station.lng], 15);
+			
+			// Button-Status aktualisieren
+			document.querySelectorAll('.station-list button').forEach((btn, i) => {
+				btn.classList.toggle('active', i === index);
+			});
+			
+			// Favoriten-Status aktualisieren
+			updateFavoriteButton();
+			
+			// Fortschritt aktualisieren
+			updateProgress();
+			
+			// Routeninformationen aktualisieren
+			currentStationEl.textContent = station.title;
+		}
+
+		function updateProgress() {
+			const progress = ((currentIndex + 1) / stations.length) * 100;
+			progressFillEl.style.width = `${progress}%`;
+			progressFillEl.textContent = `${Math.round(progress)}%`;
+			progressTextEl.textContent = `${currentIndex + 1}/${stations.length} Stationen`;
+		}
+
+		function updateFavoriteButton() {
+			const isFavorite = favorites.includes(currentIndex);
+			const icon = favoriteBtn.querySelector('i');
+			
+			if (isFavorite) {
+				favoriteBtn.classList.add('active');
+				icon.classList.remove('far');
+				icon.classList.add('fas');
+			} else {
+				favoriteBtn.classList.remove('active');
+				icon.classList.remove('fas');
+				icon.classList.add('far');
+			}
+		}
+
+		function startTracking() {
+			if (!navigator.geolocation) {
+				alert("Geolocation wird von Ihrem Browser nicht unterstützt.");
+				return;
+			}
+			
+			isTracking = true;
+			trackingStatus.classList.add('active');
+			trackingStatusText.textContent = "Aktiv";
+			
+			// Live-Positionsverfolgung starten
+			watchId = navigator.geolocation.watchPosition(
+				position => {
+					const lat = position.coords.latitude;
+					const lng = position.coords.longitude;
+					const accuracy = position.coords.accuracy;
+					const speed = position.coords.speed || 0;
+					
+					// Benutzerposition aktualisieren
+					userLocation = { lat, lng };
+					
+					// UI aktualisieren
+					latitudeEl.textContent = lat.toFixed(6);
+					longitudeEl.textContent = lng.toFixed(6);
+					accuracyEl.textContent = `${accuracy.toFixed(1)} Meter`;
+					speedEl.textContent = speed ? `${(speed * 3.6).toFixed(1)} km/h` : "0 km/h";
+					
+					// Marker aktualisieren oder erstellen
+					if (userMarker) {
+						userMarker.setLatLng([lat, lng]);
+					} else {
+						userMarker = L.marker([lat, lng], {
+							icon: L.icon({
+								iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+								shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+								iconSize: [25, 41],
+								iconAnchor: [12, 41],
+								popupAnchor: [1, -34],
+								shadowSize: [41, 41]
+							})
+						}).addTo(map);
+						userMarker.bindPopup("Ihr aktueller Standort").openPopup();
+					}
+					
+					// Nächste Stationen berechnen und anzeigen
+					updateNearestStations();
+				},
+				error => {
+					console.error("Fehler bei der Standortermittlung:", error);
+					alert("Standortermittlung fehlgeschlagen: " + error.message);
+				},
+				{
+					enableHighAccuracy: true,
+					timeout: 10000,
+					maximumAge: 0
+				}
+			);
+		}
+
+		function stopTracking() {
+			isTracking = false;
+			
+			if (watchId !== null) {
+				navigator.geolocation.clearWatch(watchId);
+				watchId = null;
+			}
+			
+			trackingStatus.classList.remove('active');
+			trackingStatusText.textContent = "Inaktiv";
+			
+			if (userMarker) {
+				map.removeLayer(userMarker);
+				userMarker = null;
+			}
+			
+			userLocation = null;
+			nearestStationsList.innerHTML = "<p>Aktiviere die Standortverfolgung, um die nächsten Stationen zu sehen.</p>";
+		}
+
+		function calculateDistance(lat1, lon1, lat2, lon2) {
+			const R = 6371; // Erdradius in km
+			const dLat = deg2rad(lat2 - lat1);
+			const dLon = deg2rad(lon2 - lon1);
+			const a = 
+				Math.sin(dLat/2) * Math.sin(dLat/2) +
+				Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+				Math.sin(dLon/2) * Math.sin(dLon/2);
+			const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+			return R * c; // Entfernung in km
+		}
+
+		function deg2rad(deg) {
+			return deg * (Math.PI/180);
+		}
+
+		function updateNearestStations() {
+			if (!userLocation) return;
+			
+			// Entfernungen zu allen Stationen berechnen
+			const stationsWithDistance = stations.map(station => {
+				const distance = calculateDistance(
+					userLocation.lat, 
+					userLocation.lng, 
+					station.lat, 
+					station.lng
+				);
+				return { ...station, distance };
+			});
+			
+			// Nach Entfernung sortieren
+			stationsWithDistance.sort((a, b) => a.distance - b.distance);
+			
+			// Die 3 nächsten Stationen anzeigen
+			nearestStationsList.innerHTML = '';
+			stationsWithDistance.slice(0, 3).forEach(station => {
+				const div = document.createElement('div');
+				div.className = 'station-distance';
+				div.innerHTML = `
+					<span>${station.title}</span>
+					<span class="distance-badge">${station.distance.toFixed(2)} km</span>
+				`;
+				div.addEventListener('click', () => {
+					const index = stations.findIndex(s => s.id === station.id);
+					if (index !== -1) goToStation(index);
+				});
+				nearestStationsList.appendChild(div);
+			});
+		}
+
+		function toggleFavorite() {
+			const index = favorites.indexOf(currentIndex);
+			
+			if (index === -1) {
+				// Zur Favoritenliste hinzufügen
+				favorites.push(currentIndex);
+			} else {
+				// Aus Favoritenliste entfernen
+				favorites.splice(index, 1);
+			}
+			
+			updateFavoriteButton();
+		}
+
+		function toggleDarkMode() {
+			isDarkMode = !isDarkMode;
+			const icon = darkModeToggle.querySelector('i');
+			
+			if (isDarkMode) {
+				document.documentElement.style.setProperty('--primary-color', '#7a0909');
+				document.documentElement.style.setProperty('--text-color', '#f8e3c8');
+				document.documentElement.style.setProperty('--background', '#3c2f2f');
+				document.documentElement.style.setProperty('--card-bg', '#5e4b4b');
+				document.documentElement.style.setProperty('--border-color', '#8a7866');
+				icon.classList.remove('fa-moon');
+				icon.classList.add('fa-sun');
+			} else {
+				document.documentElement.style.setProperty('--primary-color', '#9d0b0b');
+				document.documentElement.style.setProperty('--text-color', '#3c2f2f');
+				document.documentElement.style.setProperty('--background', '#f8f2e4');
+				document.documentElement.style.setProperty('--card-bg', '#fff');
+				document.documentElement.style.setProperty('--border-color', '#d4c4a8');
+				icon.classList.remove('fa-sun');
+				icon.classList.add('fa-moon');
+			}
+		}
+
+		function startTourMode() {
+			alert("Tourmodus gestartet! Die App wird Sie automatisch zu den nächsten Stationen führen.");
+			// Hier würde die Logik für den automatischen Tourmodus implementiert werden
+		}
+
+		function speakDescription() {
+			// Einfache Sprachausgabe-Implementierung
+			const station = stations[currentIndex];
+			const msg = `Aktuelle Station: ${station.title}. ${station.text}`;
+			
+			if ('speechSynthesis' in window) {
+				const utterance = new SpeechSynthesisUtterance(msg);
+				utterance.lang = 'de-DE';
+				utterance.rate = 0.9;
+				window.speechSynthesis.speak(utterance);
+			} else {
+				alert("Ihr Browser unterstützt keine Sprachausgabe.");
+			}
+		}
+
+		// Event-Listener
+		startTrackingBtn.addEventListener('click', startTracking);
+		stopTrackingBtn.addEventListener('click', stopTracking);
+		prevBtn.addEventListener('click', () => goToStation(currentIndex - 1));
+		nextBtn.addEventListener('click', () => goToStation(currentIndex + 1));
+		tourModeBtn.addEventListener('click', startTourMode);
+		favoriteBtn.addEventListener('click', toggleFavorite);
+		playBtn.addEventListener('click', speakDescription);
+		darkModeToggle.addEventListener('click', toggleDarkMode);
+
+		// Beim Schließen der Seite Tracking beenden
+		window.addEventListener('beforeunload', () => {
+			if (isTracking) {
+				stopTracking();
+			}
+		});
+
+		// Erste Station anzeigen
+		goToStation(0);
+	</script>
+</body>
+</html>
